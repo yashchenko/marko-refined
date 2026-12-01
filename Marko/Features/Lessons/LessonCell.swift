@@ -283,9 +283,10 @@ class LessonCell: UICollectionViewCell {
         
         let now = Date()
         
-        let secondsFromStart = lesson.startTime.timeIntervalSince(now)
         
-        let canJoin = secondsFromStart <= 300 && secondsFromStart >= -300
+        let joinWindowStart = lesson.startTime.addingTimeInterval(-300)
+        
+        let canJoin = now >= joinWindowStart && now <= lesson.endTime
         
         switch lesson.status {
         case .upcoming:
@@ -296,6 +297,13 @@ class LessonCell: UICollectionViewCell {
                 joinButton.alpha = 1.0
                 joinButton.setTitle("Join Lesson", for: .normal)
                 joinButton.backgroundColor = .systemGreen
+            } else if now > lesson.endTime {
+                
+                joinButton.isEnabled = false
+                joinButton.alpha = 0.5
+                joinButton.setTitle("Finished", for: .normal)
+                joinButton.backgroundColor = .systemGray
+
             } else {
                 
                 joinButton.isEnabled = false

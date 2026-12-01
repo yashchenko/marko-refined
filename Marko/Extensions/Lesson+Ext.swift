@@ -30,10 +30,19 @@ extension Lesson {
         return endTime.timeIntervalSince(startTime) / 3600
     }
     
+    var durationInMinutes: Int {
+        
+        return Int(endTime.timeIntervalSince(startTime) / 60)
+        
+    }
     
     
     // duration as a String, example: "1h" или "1.5h"
     var formattedDuration: String {
+        
+        if durationInMinutes < 60 {
+            return "\(durationInMinutes)m"
+        }
         
         let hours = durationInHours
         
