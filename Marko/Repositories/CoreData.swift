@@ -105,6 +105,8 @@ class CoreDataManager {
     
     func saveLessons(domainLessons: [Lesson]) {
         
+        clearCache()
+        
         for lesson in domainLessons {
             let entity = NSEntityDescription.insertNewObject(forEntityName: "LessonEntity", into: context)
             
@@ -191,7 +193,7 @@ class CoreDataManager {
             
             do {
                 try context.execute(deleteRequest)
-                try context.save()
+                context.reset()
             } catch {
                 print("❌ Core Data Clear Error: \(error.localizedDescription)")
         }
