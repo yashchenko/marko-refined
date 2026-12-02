@@ -20,6 +20,13 @@ class CoreDataManager {
         
         let container = NSPersistentContainer(name: "MarkoLocalDB", managedObjectModel: model)
         
+        container.persistentStoreDescriptions.forEach { decription in
+            
+            decription.shouldMigrateStoreAutomatically = true
+            decription.shouldInferMappingModelAutomatically = true
+            
+        }
+        
         container.loadPersistentStores { _, error in
             if let error = error as NSError? {
                 fatalError("CoreData: Unresolved fatal error \(error.userInfo)")
@@ -46,6 +53,11 @@ class CoreDataManager {
         idAttr.name = "id"
         idAttr.attributeType = .stringAttributeType
         idAttr.isOptional = false
+        
+        let teacherIdAttr = NSAttributeDescription()
+        teacherIdAttr.name = "teacherId"
+        teacherIdAttr.attributeType = .stringAttributeType
+        teacherIdAttr.isOptional = true
         
         let teacherNameAttr = NSAttributeDescription()
         teacherNameAttr.name = "teacherName"
@@ -78,7 +90,7 @@ class CoreDataManager {
         
         lessonEntity.properties = [
             
-            idAttr, teacherNameAttr, subjectAttr, imageURLAttr,
+            idAttr, teacherIdAttr, teacherNameAttr, subjectAttr, imageURLAttr,
             startTimeAttr, endTimeAttr, statusAttr, meetLinkAttr
             
         ]
@@ -97,6 +109,7 @@ class CoreDataManager {
             let entity = NSEntityDescription.insertNewObject(forEntityName: "LessonEntity", into: context)
             
             entity.setValue(lesson.id, forKey: "id")
+            entity.setValue(lesson.teacherId, forKey: "teacherId")
             entity.setValue(lesson.teacherName, forKey: "teacherName")
             entity.setValue(lesson.subject, forKey: "subject")
             entity.setValue(lesson.teacherProfileImageURL, forKey: "teacherProfileImageURL")
@@ -130,6 +143,7 @@ class CoreDataManager {
                 for item in results {
                     guard
                         let id = item.value(forKey: "id") as? String,
+                        let teacherId = item.value(forKey: "teacherId") as? String,
                         let teacherName = item.value(forKey: "teacherName") as? String,
                         let subject = item.value(forKey: "subject") as? String,
                         let imageURL = item.value(forKey: "teacherProfileImageURL") as? String,
@@ -146,7 +160,7 @@ class CoreDataManager {
                     let lesson = Lesson(
                         id: id,
                         userId: "cached",
-                        teacherId: "cached",
+                        teacherId: teacherId,
                         timeSlotId: "cached",
                         teacherName: teacherName,
                         teacherProfileImageURL: imageURL,
