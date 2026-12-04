@@ -42,6 +42,27 @@ class BookingRepository {
                 return nil
             }
             
+            let slotStartTime: Date
+            
+            if let data = slotDocument.data(), let timeStamp = data["startTime"] as? Timestamp {
+                
+                slotStartTime = timeStamp.dateValue()
+                
+            } else {
+                
+                slotStartTime = timeSlot.startTime
+                
+            }
+            
+            if slotStartTime.timeIntervalSinceNow < 3600 {
+                
+                let error = NSError(domain: "MarkoApp", code: 400, userInfo: [NSLocalizedDescriptionKey: "Lessons must be booked at least 1 hour in advance."])
+                
+                errorPointer?.pointee = error
+                return nil
+                
+            }
+            
             // B. Financial Calculation (B2B Model / UAH)
             
             // Renaming for semantic hygiene:
