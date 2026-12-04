@@ -43,7 +43,7 @@
                 self.availableTimeSlots = []
             case .success(let timeslots):
                 self.availableTimeSlots = timeslots
-                    .filter { !$0.isBooked && $0.startTime > Date() }
+                    .filter { !$0.isBooked && $0.startTime >= Date().addingTimeInterval(3600) }
                     .sorted { $0.startTime < $1.startTime }
                 
                 print("TeacherDetailViewModel: found \(self.availableTimeSlots.count) available slots")
@@ -76,8 +76,19 @@
             
             // call repository
             bookingRepo.createBooking(teacher: teacher, timeSlot: slot, studentId: studentId) { [weak self] result in
-                if case .success = result {
+                switch result {
+                
+                case .success:
+                    
                     self?.loadTimeSlots(for: self?.selectedDate ?? Date())
+                    
+                case .failure(let error):
+                    
+                    if (error as NSError).code == 400 {
+                        
+                        self?.loadTimeSlots(for: self?.selectedDate ?? Date())
+                    }
+                
                 }
                 completion(result)
             }
