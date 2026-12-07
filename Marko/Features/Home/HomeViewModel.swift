@@ -36,6 +36,15 @@ class HomeViewModel {
     }
     
     func fetchTeachers() {
+        
+        let cachedTeachers = CoreDataManager.shared.fetchCachedTeachers()
+        
+        if !cachedTeachers.isEmpty {
+            
+            self.teachersArray = cachedTeachers
+            self.didFetchTeachers()
+        }
+        
 
         db.fetchTeachers { [weak self] result in
             guard let self = self else { return }
@@ -44,10 +53,12 @@ class HomeViewModel {
             case .failure(let error):
                 print(error.localizedDescription)
             case .success(let teachers):
-                self.teachersArray = teachers
+                
                 print("success to fetch teachers in home view model")
                 DispatchQueue.main.async {
+                    self.teachersArray = teachers
                     self.didFetchTeachers()
+                    CoreDataManager.shared.saveTeachers(teachers)
                 }
             }
         }
