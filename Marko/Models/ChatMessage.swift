@@ -28,3 +28,15 @@ struct ChatMessage {
         
     }
 }
+
+
+extension ChatMessage {
+    
+    init(id: String, channelID: String, senderID: String, text: String, timeStamp: Date) {
+        self.id = id
+        self.channelID = channelID
+        self.senderID = senderID
+        self.text = text
+        self.timeStamp = timeStamp
+    }
+}

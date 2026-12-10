@@ -40,6 +40,15 @@ class ChatVM {
     
     func loadMessages() {
         
+        let cachedMessages = CoreDataManager.shared.fetchCachedMessages(for: chat.id)
+        
+        if !cachedMessages.isEmpty {
+            
+            self.messages = cachedMessages
+            self.didUpdateMessages?()
+        }
+        
+        
         listener = chatRe.listenForMessages(channelID: chat.id, completion: { [weak self] message in // функция захватил listener по слабой ссылке или по сильной? ткаже это ссылочный тип? верно? когда функция обращается к значению наружу? еще вопрос по захвату ссылок closure там вроде как неочевидное с памятью происходит что-то что не должно оказываться в куче - там оказывается или в stack оказывается - не помню
             switch message {
             
@@ -53,6 +62,12 @@ class ChatVM {
                     self?.messages = messages
                     
                     self?.didUpdateMessages?()
+                    
+                    if let channelId = self?.chat.id {
+                        
+                        CoreDataManager.shared.saveMessages(messages, for: channelId)
+                        
+                    }
                 }
             }
         })

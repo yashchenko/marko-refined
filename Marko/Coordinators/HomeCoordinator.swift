@@ -124,13 +124,27 @@ class HomeCoordinator: Coordinator {
                 
                 case .failure(let error):
                     
-                    print(error.localizedDescription)
-                
+                    let currentUserId = AuthService.shared.currentUserId
+                    let channelId = "\(currentUserId)_\(id)"
+                    let cachedMessages = CoreDataManager.shared.fetchCachedMessages(for: channelId)
+                    
+                    if !cachedMessages.isEmpty {
+                        
+                        let offlineChat = ChatModel(id: channelId, studentId: currentUserId, teacherId: id, teacherName: name, studentName: AuthService.shared.currentUser?.displayName ?? "Student", lastMessageText: cachedMessages.last?.text, lastMessageDate: cachedMessages.last?.timeStamp)
+                        
+                        let chatVM = ChatVM(chat: offlineChat)
+                        let chatVC = ChatVC(chatVM: chatVM)
+                        self.navigation.pushViewController(chatVC, animated: true)
+                        
+                        
+                        
+                    } else {
+                        
+                        print(error.localizedDescription)
+                    }
                 }
                 self.activeChatRepo = nil
             }
-            
         }
-    
     }
 }
