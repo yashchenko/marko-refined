@@ -147,7 +147,40 @@ class CoreDataManager {
             fullDescriptionAttr, contactURLAttr, tSubjectAttr
         ]
         
-        model.entities = [lessonEntity, teacherEntity]
+        let chatMessageEntity = NSEntityDescription()
+        chatMessageEntity.name = "ChatMessageEntity"
+        chatMessageEntity.managedObjectClassName = "NSManagedObject"
+        
+        let msgIdAttr = NSAttributeDescription()
+        msgIdAttr.name = "id"
+        msgIdAttr.attributeType = .stringAttributeType
+        msgIdAttr.isOptional = false
+        
+        let msgChannelIdAttr = NSAttributeDescription()
+        msgChannelIdAttr.name = "channelId"
+        msgChannelIdAttr.attributeType = .stringAttributeType
+        msgChannelIdAttr.isOptional = false
+        
+        let msgSenderIdAttr = NSAttributeDescription()
+        msgSenderIdAttr.name = "senderId"
+        msgSenderIdAttr.attributeType = .stringAttributeType
+        msgSenderIdAttr.isOptional = false
+        
+        let msgTextAttr = NSAttributeDescription()
+        msgTextAttr.name = "text"
+        msgTextAttr.attributeType = .stringAttributeType
+        msgTextAttr.isOptional = false
+        
+        let msgTimestampAttr = NSAttributeDescription()
+        msgTimestampAttr.name = "timestamp"
+        msgTimestampAttr.attributeType = .dateAttributeType
+        msgTimestampAttr.isOptional = false
+        
+        chatMessageEntity.properties = [
+            msgIdAttr, msgChannelIdAttr, msgSenderIdAttr, msgTextAttr, msgTimestampAttr
+        ]
+        
+        model.entities = [lessonEntity, teacherEntity, chatMessageEntity]
         
         
         return model
@@ -334,6 +367,96 @@ class CoreDataManager {
             context.reset()
         } catch {
             print("❌ Core Data Clear Teachers Error: \(error.localizedDescription)")
+        }
+    }
+    
+    // MARK: - Chat Messages CRUD
+    
+    func saveMessages(_ messages: [ChatMessage], for channelId: String) {
+        clearMessagesCache(for: channelId)
+        
+        var seenIds = Set<String>()
+        
+        for message in messages {
+            guard !seenIds.contains(message.id) else { continue }
+            seenIds.insert(message.id)
+            
+            let entity = NSEntityDescription.insertNewObject(forEntityName: "ChatMessageEntity", into: context)
+            
+            entity.setValue(message.id, forKey: "id")
+            entity.setValue(message.channelID, forKey: "channelId")
+            entity.setValue(message.senderID, forKey: "senderId")
+            entity.setValue(message.text, forKey: "text")
+            entity.setValue(message.timeStamp, forKey: "timestamp")
+        }
+        
+        do {
+            try context.save()
+            print("💾 Core Data: Успешно закэшировано \(seenIds.count) сообщений для канала \(channelId).")
+        } catch {
+            print("❌ Core Data Save Messages Error: \(error.localizedDescription)")
+        }
+    }
+    
+    func fetchCachedMessages(for channelId: String) -> [ChatMessage] {
+        let request = NSFetchRequest<NSManagedObject>(entityName: "ChatMessageEntity")
+        request.predicate = NSPredicate(format: "channelId == %@", channelId)
+        request.sortDescriptors = [NSSortDescriptor(key: "timestamp", ascending: true)]
+        
+        do {
+            let results = try context.fetch(request)
+            var cachedMessages: [ChatMessage] = []
+            
+            for item in results {
+                guard
+                    let id = item.value(forKey: "id") as? String,
+                    let channelID = item.value(forKey: "channelId") as? String,
+                    let senderID = item.value(forKey: "senderId") as? String,
+                    let text = item.value(forKey: "text") as? String,
+                    let timeStamp = item.value(forKey: "timestamp") as? Date
+                else { continue }
+                
+                let message = ChatMessage(
+                    id: id,
+                    channelID: channelID,
+                    senderID: senderID,
+                    text: text,
+                    timeStamp: timeStamp
+                )
+                
+                cachedMessages.append(message)
+            }
+            print("📱 Core Data: Загружено \(cachedMessages.count) сообщений из кэша для канала \(channelId).")
+            return cachedMessages
+        } catch {
+            print("❌ Core Data Fetch Messages Error: \(error.localizedDescription)")
+            return []
+        }
+    }
+    
+    private func clearMessagesCache(for channelId: String) {
+        let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: "ChatMessageEntity")
+        fetchRequest.predicate = NSPredicate(format: "channelId == %@", channelId)
+        let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
+        
+        do {
+            try context.execute(deleteRequest)
+            context.reset()
+        } catch {
+            print("❌ Core Data Clear Channel Messages Error: \(error.localizedDescription)")
+        }
+    }
+    
+    func clearMessagesCache() {
+        let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: "ChatMessageEntity")
+        let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
+        
+        do {
+            try context.execute(deleteRequest)
+            context.reset()
+            print("🗑 Core Data: Кэш сообщений очищен.")
+        } catch {
+            print("❌ Core Data Clear Messages Error: \(error.localizedDescription)")
         }
     }
 }

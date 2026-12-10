@@ -26,6 +26,7 @@ class ProfileVM {
     func signOut() {
         
         auth.signOut()
+        CoreDataManager.shared.clearMessagesCache()
         
     }
     
@@ -36,7 +37,12 @@ class ProfileVM {
                 self.didErrorOccur?(error.localizedDescription)
                 
             case .success():
-                self.didFinishAction?()
+                
+                DispatchQueue.main.async {
+                    CoreDataManager.shared.clearMessagesCache()
+                    self.didFinishAction?()
+                }
+                
             }
         }
     }
