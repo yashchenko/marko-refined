@@ -22,6 +22,7 @@ class PrivacyPolicyVC: UIViewController {
     lazy var privacyPolicyLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
+        label.textColor = .systemBackground
         label.text = textPrivacyPolicy
         return label
     }()
@@ -37,13 +38,14 @@ class PrivacyPolicyVC: UIViewController {
         
         let padding: CGFloat = 20
         
+        view.backgroundColor = .systemBackground
         view.addSubview(scrollView)
         scrollView.addSubview(contentView)
         contentView.addSubview(privacyPolicyLabel)
                 
         [scrollView, contentView, privacyPolicyLabel].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         
-        contentView.backgroundColor = .systemPurple
+        contentView.backgroundColor = .systemBackground
         
         scrollView.snp.makeConstraints { make in
             make.edges.equalTo(view.safeAreaLayoutGuide)

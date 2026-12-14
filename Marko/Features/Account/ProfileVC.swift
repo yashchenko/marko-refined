@@ -13,9 +13,6 @@ class ProfileVC: UIViewController {
     // MARK: - Properties
 
     var vm: ProfileVM
-    let termsVC = TermsOfServiceVC()
-    let privacyPolicyVC = PrivacyPolicyVC()
-    
     
     lazy var stackOfButton: UIStackView = {
         let stack = UIStackView(arrangedSubviews: [
@@ -51,10 +48,9 @@ class ProfileVC: UIViewController {
         let button = UIButton()
         button.backgroundColor = .systemPink
         button.setTitle("Terms of service", for: .normal)
-        button.addAction(UIAction { _ in
+        button.addAction(UIAction { [weak self] _ in
             
-            self.usingAlert()
-//            self.present(self.termsVC, animated: true)
+            self?.present(TermsOfServiceVC(), animated: true)
         }, for: .touchUpInside)
         
         button.translatesAutoresizingMaskIntoConstraints = false
@@ -65,25 +61,12 @@ class ProfileVC: UIViewController {
         let button = UIButton()
         button.backgroundColor = .systemIndigo
         button.setTitle("Privacy policy", for: .normal)
-        button.addAction(UIAction { _ in
-            self.present(self.privacyPolicyVC, animated: true)
+        button.addAction(UIAction { [weak self] _ in
+            self?.present(PrivacyPolicyVC(), animated: true)
         }, for: .touchUpInside)
         button.translatesAutoresizingMaskIntoConstraints = false
         return button
     }()
-    
-    func usingAlert() {
-        
-        let didCancel: (() -> ()) = {
-            
-            print("Profile VC: User did tap cancel on Refund alert")
-        }
-        
-        let alert = CustomAlertVC(title: "Wanna refund", message: "Are u sure?", confirm: "OK", cancel: "No, I won't", didCancel: self.vm.refundmMoney, didOK: didCancel)
-        
-        present(alert, animated: false)
-        
-    }
     
     // pop-up alert (maybe custom alert) - ваш токен протух, для удаления акаунта разлогиньтесь и снова залогиньтесь тогда удаление станет доступно
 
@@ -91,11 +74,17 @@ class ProfileVC: UIViewController {
         self.vm = vm
         super.init(nibName: nil, bundle: nil)
         title = "Profile"
-        setupUI()
     }
 
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+    
+    
+    override func viewDidLoad() {
+        super.viewDidLoad()
+        
+        setupUI()
     }
 
     func setupUI() {

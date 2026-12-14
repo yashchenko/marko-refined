@@ -3,9 +3,6 @@
 //  Marko
 //
 //  Created by Ivan on 16.04.2026.
-//
-
-// здесь контент вью вообще не хочет отображаться, не знаю почему
 
 import UIKit
 import SnapKit
@@ -24,6 +21,7 @@ class TermsOfServiceVC: UIViewController {
     lazy var termsLabel: UILabel = {
         let label = UILabel()
         label.numberOfLines = 0
+        label.textColor = .label
         label.text = textTermsOfService
         return label
     }()
@@ -39,13 +37,14 @@ class TermsOfServiceVC: UIViewController {
         
         let padding: CGFloat = 20
         
+        view.backgroundColor = .systemBackground
         view.addSubview(scrollView)
         scrollView.addSubview(contentView)
         contentView.addSubview(termsLabel)
                 
         [scrollView, contentView, termsLabel].forEach { $0.translatesAutoresizingMaskIntoConstraints = false }
         
-        contentView.backgroundColor = .systemOrange
+        contentView.backgroundColor = .systemBackground
         
         scrollView.snp.makeConstraints { make in
             make.edges.equalTo(view.safeAreaLayoutGuide)
