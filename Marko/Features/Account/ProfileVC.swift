@@ -9,117 +9,275 @@ import UIKit
 import SnapKit
 
 class ProfileVC: UIViewController {
-
+    
     // MARK: - Properties
-
+    
     var vm: ProfileVM
     
-    lazy var stackOfButton: UIStackView = {
-        let stack = UIStackView(arrangedSubviews: [
-            termsButton,
-            privacyPolicyButton,
-            deleteButton
-        ])
-        
+    // MARK: - UI
+    
+    private let scrollView: UIScrollView = {
+        let scroll = UIScrollView()
+        scroll.alwaysBounceVertical = true
+        return scroll
+    }()
+    
+    private let contentStack: UIStackView = {
+        let stack = UIStackView()
         stack.axis = .vertical
-        stack.distribution = .fillEqually
-        stack.spacing = 20
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        
+        stack.spacing = 24
         return stack
     }()
     
-
-    lazy var deleteButton: UIButton = {
-
-        let button = UIButton()
-        button.backgroundColor = .systemRed
-        button.setTitle("Delete account", for: .normal)
-        button.addAction(UIAction {_ in
-            self.vm.deleteAccount()
-
-        }, for: .touchUpInside)
-
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
+    private lazy var identityCard: UIView = makeCard()
+    
+    private let monogramLabel: UILabel = {
+        let label = UILabel()
+        label.backgroundColor = .systemGray
+        label.textColor = .white
+        label.font = .systemFont(ofSize: 20, weight: .semibold)
+        label.textAlignment = .center
+        label.layer.cornerRadius = 22
+        label.clipsToBounds = true
+        return label
     }()
     
-    lazy var termsButton: UIButton = {
-        let button = UIButton()
-        button.backgroundColor = .systemPink
-        button.setTitle("Terms of service", for: .normal)
-        button.addAction(UIAction { [weak self] _ in
-            
+    private let emailLabel: UILabel = {
+        let label = UILabel()
+        label.font = .systemFont(ofSize: 17, weight: .regular)
+        label.textColor = .label
+        label.numberOfLines = 1
+        label.lineBreakMode = .byTruncatingTail
+        return label
+    }()
+    
+    // MARK: - Legal Card
+    
+    private lazy var legalCard: UIView = makeCard()
+    
+    private lazy var termsRow: ProfileRowButton = {
+        let row = ProfileRowButton(iconName: "doc.text", title: "Terms of Service")
+        row.addAction(UIAction(handler: { [weak self] _ in
             self?.present(TermsOfServiceVC(), animated: true)
-        }, for: .touchUpInside)
-        
-        button.translatesAutoresizingMaskIntoConstraints = false
-        return button
+        }), for: .touchUpInside)
+        return row
     }()
     
-    lazy var privacyPolicyButton: UIButton = {
-        let button = UIButton()
-        button.backgroundColor = .systemIndigo
-        button.setTitle("Privacy policy", for: .normal)
-        button.addAction(UIAction { [weak self] _ in
+    private let legalSeparator: UIView = {
+        let view = UIView()
+        view.backgroundColor = .separator
+        return view
+    }()
+    
+    private lazy var privacyRow: ProfileRowButton = {
+        let privacyRow = ProfileRowButton(iconName: "hand.raised", title: "Privacy Policy")
+        privacyRow.addAction(UIAction(handler: { [weak self] _ in
             self?.present(PrivacyPolicyVC(), animated: true)
-        }, for: .touchUpInside)
-        button.translatesAutoresizingMaskIntoConstraints = false
+        }), for: .touchUpInside)
+        return privacyRow
+    }()
+    
+    // Sign out
+    
+    private lazy var signOutCard: UIView = makeCard()
+    
+    private lazy var signOutRow: ProfileRowButton = {
+        let row = ProfileRowButton(title: "Sign Out", titleColour: UIColor.systemRed, isCentered: true)
+        
+        // action will be implement in MAR 225
+        
+        return row
+    }()
+    
+    // Footer
+    
+    private let footerView = UIView()
+    
+    private lazy var deleteButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Delete Account", for: .normal)
+        button.setTitleColor(.secondaryLabel, for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 15, weight: .regular)
+        button.contentEdgeInsets = UIEdgeInsets(top: 0, left: 24, bottom: 0, right: 24)
+        button.addAction(UIAction(handler: { [weak self] _ in
+            self?.vm.deleteAccount()
+        }), for: .touchUpInside)
         return button
     }()
     
-    // pop-up alert (maybe custom alert) - ваш токен протух, для удаления акаунта разлогиньтесь и снова залогиньтесь тогда удаление станет доступно
-
+    
+    // MARK: - Init
+    
     init(vm: ProfileVM) {
         self.vm = vm
         super.init(nibName: nil, bundle: nil)
+        
         title = "Profile"
     }
-
+    
     required init?(coder: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
     
+    // MARK: - Lifecycle
     
     override func viewDidLoad() {
         super.viewDidLoad()
         
         setupUI()
+        configureUserData()
+
     }
-
-    func setupUI() {
-
+    
+    
+    // MARK: - Setup
+    
+    private func setupUI() {
+        
+        view.backgroundColor = .systemGroupedBackground
+        
         view.addSubviews(views: [
-            
-//            deleteButton,
-//            termsButton,
-//            privacyPolicyButton
-            
-            stackOfButton
-
-        ])
-
-        view.backgroundColor = .systemBackground
         
-        stackOfButton.snp.makeConstraints { make in
-            make.width.equalToSuperview()
-            make.top.equalTo(view.snp.centerY)
-            make.bottom.equalTo(view.snp.bottom)
+            scrollView,
+            footerView
+        
+        ])
+        
+        scrollView.addSubview(contentStack)
+        
+        setupIdentityCard()
+        setupLegalCard()
+        setupSignOutCard()
+        setupFooter()
+        
+        contentStack.addArrangedSubviews(view: [
+        
+            identityCard,
+            legalCard,
+            signOutCard
+        ])
+        
+        footerView.snp.makeConstraints { maker in
+            maker.leading.trailing.equalToSuperview()
+            maker.bottom.equalTo(view.safeAreaLayoutGuide)
         }
-
-//        deleteButton.snp.makeConstraints { (make) in
-//            make.bottom.equalTo(view.safeAreaLayoutGuide.snp.bottom)
-//            make.centerX.equalToSuperview()
-//        }
-//
-//        termsButton.snp.makeConstraints { make in
-//            make.top.equalTo(view.safeAreaLayoutGuide.snp.top)
-//        }
-//
-//        privacyPolicyButton.snp.makeConstraints { make in
-//            make.top.equalTo(termsButton.snp.bottom).offset(20)
-//
-//        }
+        
+        scrollView.snp.makeConstraints { maker in
+            
+            maker.top.leading.trailing.equalTo(view.safeAreaLayoutGuide)
+            maker.bottom.equalTo(footerView.snp.top)
+        }
+        
+        contentStack.snp.makeConstraints { maker in
+            
+            maker.top.equalTo(scrollView.contentLayoutGuide).offset(24)
+            maker.leading.trailing.equalTo(scrollView.contentLayoutGuide).inset(16)
+            maker.bottom.equalTo(scrollView.contentLayoutGuide).inset(16)
+            maker.width.equalTo(scrollView.frameLayoutGuide).offset(-32)
+            
+        }
         
     }
+    
+    private func setupIdentityCard() {
+        
+        identityCard.addSubviews(views: [
+        
+            monogramLabel,
+            emailLabel
+        
+        ])
+        
+        identityCard.snp.makeConstraints { maker in
+            
+            maker.height.equalTo(72)
+            
+        }
+        
+        monogramLabel.snp.makeConstraints { make in
+            make.leading.equalToSuperview().inset(16)
+            make.centerY.equalToSuperview()
+            make.size.equalTo(44)
+        }
+        
+        emailLabel.snp.makeConstraints { make in
+            make.leading.equalTo(monogramLabel.snp.trailing).offset(12)
+            make.trailing.equalToSuperview().inset(16)
+            make.centerY.equalToSuperview()
+        }
+        
+    }
+    
+    private func setupLegalCard() {
+        
+        legalCard.addSubviews(views: [
+            termsRow,
+            legalSeparator,
+            privacyRow
+        
+        ])
+        
+        termsRow.snp.makeConstraints { make in
+            make.top.leading.trailing.equalToSuperview()
+            make.height.equalTo(44)
+        }
+        
+        legalSeparator.snp.makeConstraints { make in
+            make.top.equalTo(termsRow.snp.bottom)
+            make.leading.equalToSuperview().inset(56)
+            make.trailing.equalToSuperview()
+            make.height.equalTo(0.5)
+        }
+        
+        privacyRow.snp.makeConstraints { make in
+            make.top.equalTo(legalSeparator.snp.bottom)
+            make.leading.trailing.bottom.equalToSuperview()
+            make.height.equalTo(44)
+        }
+    }
+    
+    private func setupSignOutCard() {
+        
+        signOutCard.addSubview(signOutRow)
+        
+        signOutRow.snp.makeConstraints { maker in
+            
+            maker.edges.equalToSuperview()
+            maker.height.equalTo(44)
+            
+        }
+    }
+    
+    private func setupFooter() {
+        
+        footerView.addSubview(deleteButton)
+        
+        deleteButton.snp.makeConstraints { maker in
+            
+            maker.top.equalToSuperview()
+            maker.bottom.equalToSuperview().inset(8)
+            maker.centerX.equalToSuperview()
+            maker.height.equalTo(44)
+            
+        }
+    }
+    
+    private func configureUserData() {
+        
+        monogramLabel.text = vm.userInitials
+        emailLabel.text = vm.userEmail
+        
+    }
+
+    
+    private func makeCard() -> UIView {
+        
+        let view = UIView()
+        view.backgroundColor = .secondarySystemGroupedBackground
+        view.layer.cornerRadius = 10
+        view.layer.cornerCurve = .continuous
+        view.clipsToBounds = true
+        return view
+    }
+    
 }

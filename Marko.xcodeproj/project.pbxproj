@@ -51,6 +51,7 @@
 		FADA76CF2E74CAAF00775599 /* TeacherDetailVM.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADA76CE2E74CAAF00775599 /* TeacherDetailVM.swift */; };
 		FADA76D32E74CC0100775599 /* TeacherDetailVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADA76D22E74CC0100775599 /* TeacherDetailVC.swift */; };
 		FADC8CF92EADBDAD0056C94E /* TimeSlotRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = FADC8CF82EADBDAD0056C94E /* TimeSlotRepository.swift */; };
+		FAE4CB0930D22E840085BCD6 /* ProfileRowButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE4CB0830D22E840085BCD6 /* ProfileRowButton.swift */; };
 		FAE580B3301520440069C0E9 /* ChatVC.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE580B2301520440069C0E9 /* ChatVC.swift */; };
 		FAE8EBF22EFA11E9004FEB9B /* BookingRepository.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAE8EBF12EFA11E9004FEB9B /* BookingRepository.swift */; };
 		FAFE88E92E6C6E4700B1BD91 /* TeacherCollectionViewCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAFE88E82E6C6E4700B1BD91 /* TeacherCollectionViewCell.swift */; };
@@ -110,6 +111,7 @@
 		FADA76CE2E74CAAF00775599 /* TeacherDetailVM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeacherDetailVM.swift; sourceTree = "<group>"; };
 		FADA76D22E74CC0100775599 /* TeacherDetailVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeacherDetailVC.swift; sourceTree = "<group>"; };
 		FADC8CF82EADBDAD0056C94E /* TimeSlotRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimeSlotRepository.swift; sourceTree = "<group>"; };
+		FAE4CB0830D22E840085BCD6 /* ProfileRowButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileRowButton.swift; sourceTree = "<group>"; };
 		FAE580B2301520440069C0E9 /* ChatVC.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatVC.swift; sourceTree = "<group>"; };
 		FAE8EBF12EFA11E9004FEB9B /* BookingRepository.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookingRepository.swift; sourceTree = "<group>"; };
 		FAFE88E82E6C6E4700B1BD91 /* TeacherCollectionViewCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeacherCollectionViewCell.swift; sourceTree = "<group>"; };
@@ -305,6 +307,7 @@
 			isa = PBXGroup;
 			children = (
 				FA69B01A2F743A9E007CDD64 /* ProfileVC.swift */,
+				FAE4CB0830D22E840085BCD6 /* ProfileRowButton.swift */,
 				FA3634642F917A8C00C0FBE4 /* TermsOfServiceVC.swift */,
 				FA399EC42F9419E60034923B /* PrivacyPolicyVC.swift */,
 				FAC260C22F74A012000F78A3 /* ProfileVM.swift */,
@@ -504,6 +507,7 @@
 				FA647F9A2E61ECBB000C2FE5 /* MarkoCoreTests.swift in Sources */,
 				FA840DC32F1C531A004D850A /* AuthViewModel.swift in Sources */,
 				FAD5D9B62F1EBF1300DFE17F /* AuthVC.swift in Sources */,
+				FAE4CB0930D22E840085BCD6 /* ProfileRowButton.swift in Sources */,
 				FA399EC52F9419E60034923B /* PrivacyPolicyVC.swift in Sources */,
 				FA9D97B42E6A404C00A475E7 /* HomeViewModel.swift in Sources */,
 				FAFFF50A2E660038007B0644 /* User.swift in Sources */,
