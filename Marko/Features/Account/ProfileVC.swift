@@ -84,7 +84,9 @@ class ProfileVC: UIViewController {
     private lazy var signOutRow: ProfileRowButton = {
         let row = ProfileRowButton(title: "Sign Out", titleColour: UIColor.systemRed, isCentered: true)
         
-        // action will be implement in MAR 225
+        row.addAction(UIAction(handler: { [weak self] _ in
+            self?.vm.signOut()
+        }), for: .touchUpInside)
         
         return row
     }()

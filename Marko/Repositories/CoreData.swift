@@ -272,7 +272,7 @@ class CoreDataManager {
             }
         }
         
-        private func clearCache() {
+        func clearCache() {
             let fetchRequest = NSFetchRequest<NSFetchRequestResult>(entityName: "LessonEntity")
             let deleteRequest = NSBatchDeleteRequest(fetchRequest: fetchRequest)
             
