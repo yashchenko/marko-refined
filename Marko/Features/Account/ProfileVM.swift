@@ -42,6 +42,9 @@ class ProfileVM {
         
         auth.signOut()
         CoreDataManager.shared.clearMessagesCache()
+        CoreDataManager.shared.clearCache()
+        
+        didFinishAction?()
         
     }
     

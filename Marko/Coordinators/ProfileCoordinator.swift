@@ -31,6 +31,12 @@ class ProfileCoordinator: Coordinator {
             self?.didFinish?()
         }
         
+        profileVM.didFinishAction = { [weak self] in
+            
+            self?.navigation.popToRootViewController(animated: true)
+            
+        }
+        
         let profileVC = ProfileVC(vm: profileVM)
         
         navigation.pushViewController(profileVC, animated: true)
