@@ -25,7 +25,7 @@ class HomeVC: UIViewController {
         return cv
     }()
     
-    // [MAR-171] Кнопка для залогиненного пользователя
+    // [MAR-171] Button for a logged-in user
     lazy var lessonsButton: UIButton = {
        
         let button = UIButton(type: .system)
@@ -50,7 +50,7 @@ class HomeVC: UIViewController {
     }()
     
 
-    // [MAR-171] Кнопка для гостя
+    // [MAR-171] Button for guest user
     lazy var signInButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitle("Sign In", for: .normal)
@@ -61,7 +61,7 @@ class HomeVC: UIViewController {
         button.contentEdgeInsets = UIEdgeInsets(top: 8, left: 16, bottom: 8, right: 16)
         button.translatesAutoresizingMaskIntoConstraints = false
 
-        // [MAR-171] Action: Используем твой метод signInTappaed()
+        // [MAR-171] Action: signInTappaed()
         let action = UIAction { [weak self] _ in
             self?.vm.signInTappaed()
         }
@@ -128,9 +128,18 @@ class HomeVC: UIViewController {
         titleLabel.text = "Marko School"
         titleLabel.font = UIFont.systemFont(ofSize: 22, weight: .bold)
         titleLabel.textColor = .label
-        
-        // [MAR-171] Убрали старую кнопку профиля. Оставили только title.
+    
         navigationItem.leftBarButtonItem = UIBarButtonItem(customView: titleLabel)
+        
+        let appearance = UINavigationBarAppearance()
+        appearance.configureWithTransparentBackground()
+        appearance.backgroundEffect = UIBlurEffect(style: .systemThinMaterial)
+        appearance.shadowColor = .clear
+        
+        navigationController?.navigationBar.isTranslucent = true
+        navigationController?.navigationBar.standardAppearance = appearance
+        navigationController?.navigationBar.scrollEdgeAppearance = appearance
+        navigationController?.navigationBar.compactAppearance = appearance
     }
     
     private func updateNavBar(for user: FirebaseAuth.User?) {
@@ -149,8 +158,7 @@ class HomeVC: UIViewController {
     private func setupConstraints() {
         
         collectionView.snp.makeConstraints({ make in
-            make.top.leading.trailing.equalTo(view.safeAreaLayoutGuide)
-            make.bottom.equalToSuperview()
+            make.edges.equalToSuperview()
         })
     }
     
