@@ -91,6 +91,18 @@ class HomeCoordinator: Coordinator {
             guard let self = self else { return }
             
             let profileCoordinator = ProfileCoordinator(nav: self.navigation)
+            
+            profileCoordinator.didFinish = { [weak self, weak profileCoordinator] in
+                
+                guard let self = self, let profileCoordinator = profileCoordinator else { return }
+                
+                self.childCoordinators.removeAll { (coordinator) -> Bool in
+                    coordinator === profileCoordinator
+                }
+                
+                print("♻️ HomeCoordinator: profileCoordiantor removed. childCoordinators count \(self.childCoordinators.count)")
+            }
+            
             self.childCoordinators.append(profileCoordinator)
             profileCoordinator.start()
           

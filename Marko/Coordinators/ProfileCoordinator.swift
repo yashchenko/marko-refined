@@ -13,12 +13,24 @@ class ProfileCoordinator: Coordinator {
     
     var childCoordinators = [Coordinator]()
     
+    var didFinish: (() -> ())?
+    
+    
     init(nav: UINavigationController) {
         self.navigation = nav
     }
     
+    deinit {
+        print("♻️ ProfileCoordinator deinit")
+    }
+    
     func start() {
         let profileVM = ProfileVM()
+        profileVM.didClose = { [weak self] in
+            
+            self?.didFinish?()
+        }
+        
         let profileVC = ProfileVC(vm: profileVM)
         
         navigation.pushViewController(profileVC, animated: true)

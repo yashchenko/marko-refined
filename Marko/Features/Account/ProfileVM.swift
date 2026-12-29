@@ -34,6 +34,8 @@ class ProfileVM {
     
     var didFinishAction: (() -> ())?
     
+    var didClose: (() -> ())?
+    
     // MARK: - Methods
     
     func signOut() {
@@ -65,5 +67,11 @@ class ProfileVM {
         let refundEntity = Refund()
         refundEntity.refund()
         
+    }
+    
+    // MARK: - Deinit
+    
+    deinit {
+        print("♻️ ProfileVM deinit")
     }
 }
