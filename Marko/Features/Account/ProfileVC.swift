@@ -128,7 +128,20 @@ class ProfileVC: UIViewController {
         configureUserData()
 
     }
+
+    override func viewDidDisappear(_ animated: Bool) {
+        super.viewDidDisappear(animated)
+        
+        if isMovingFromParent {
+            
+            vm.didClose?()
+            
+        }
+    }
     
+    deinit {
+        print("♻️ ProfileVC deinit")
+    }
     
     // MARK: - Setup
     
